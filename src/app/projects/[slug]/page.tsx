@@ -6,7 +6,7 @@ import BackToProjects from "@/components/back-to-projects";
 import CaseToc from "@/components/case-toc";
 import { formatLocalDate } from "@/lib/date";
 import Image from "next/image";
-import { projectContent, getDefaultContent } from "@/lib/project-content";
+import { getCaseStudy, getDefaultContent } from "@/lib/project-content";
 import ExternalIcon from "@/components/external-icon";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -22,7 +22,17 @@ export default async function ProjectDetail({ params }: Props) {
   const repo = await fetchRepo("jan-elia-24", slug);
   if (!repo) return notFound();
 
-  const content = projectContent[slug] || getDefaultContent(repo); 
+  const content = getCaseStudy(slug) ?? getDefaultContent(repo);
+
+  const sections = [
+    { id: "overview", label: "Overview" },
+    { id: "role-stack", label: "Role & Stack" },
+    { id: "features", label: "Key Features" },
+    ...(content.architecture ? [{ id: "architecture", label: "Architecture" }] : []),
+    ...(content.code ? [{ id: "code", label: "Under the Hood" }] : []),
+    { id: "learnings", label: "Challenges & Learnings" },
+    ...(content.next ? [{ id: "next", label: "What's Next" }] : []),
+  ];
 
   return (
     <article className="relative">
@@ -87,7 +97,7 @@ export default async function ProjectDetail({ params }: Props) {
       </header>
 
       <div className="mx-auto max-w-6xl px-4 pb-20 grid lg:grid-cols-[1fr_minmax(0,1.6fr)] gap-8">
-        <CaseToc />
+        <CaseToc sections={sections} />
 
         <div className="grid gap-10">
           <BackToProjects />
@@ -112,20 +122,53 @@ export default async function ProjectDetail({ params }: Props) {
 
           <section id="role-stack">
             <h2 className="text-xl font-semibold">Role & Stack</h2>
-            <ul className="mt-2 text-neutral-300 list-disc pl-5">
-              <li>Role: {content.role}</li>
-              <li>Stack: {content.stack.join(", ")}</li>
-            </ul>
+            <p className="mt-2 text-neutral-300">Role: {content.role}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {content.stack.map((tech) => (
+                <span
+                  key={tech}
+                  className="rounded-full border border-emerald-400/20 bg-emerald-400/5 px-2.5 py-1 text-xs text-emerald-200"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
           </section>
 
           <section id="features">
             <h2 className="text-xl font-semibold">Key Features</h2>
-            <ul className="mt-2 text-neutral-300 list-disc pl-5">
-              {content.features.map((feature: string, index: number) => (
-                <li key={index}>{feature}</li>
+            <ul className="mt-2 text-neutral-300 list-disc pl-5 space-y-1">
+              {content.features.map((feature) => (
+                <li key={feature}>{feature}</li>
               ))}
             </ul>
           </section>
+
+          {content.architecture && (
+            <section id="architecture">
+              <h2 className="text-xl font-semibold">Architecture</h2>
+              <ul className="mt-2 text-neutral-300 list-disc pl-5 space-y-1">
+                {content.architecture.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {content.code && (
+            <section id="code">
+              <h2 className="text-xl font-semibold">Under the Hood</h2>
+              <div className="mt-3 overflow-hidden rounded-xl border border-white/10 bg-black/60">
+                <div className="flex items-center justify-between border-b border-white/10 px-4 py-2 text-xs text-neutral-400">
+                  <span>{content.code.title}</span>
+                  <span className="uppercase tracking-wide text-emerald-400/80">{content.code.lang}</span>
+                </div>
+                <pre className="overflow-x-auto p-4 text-[13px] leading-relaxed text-neutral-200">
+                  <code>{content.code.snippet}</code>
+                </pre>
+              </div>
+            </section>
+          )}
 
           <section id="learnings">
             <h2 className="text-xl font-semibold">Challenges & Learnings</h2>
@@ -133,6 +176,17 @@ export default async function ProjectDetail({ params }: Props) {
               {content.learnings}
             </p>
           </section>
+
+          {content.next && (
+            <section id="next">
+              <h2 className="text-xl font-semibold">What&apos;s Next</h2>
+              <ul className="mt-2 text-neutral-300 list-disc pl-5 space-y-1">
+                {content.next.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       </div>
     </article>

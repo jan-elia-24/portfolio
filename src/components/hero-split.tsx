@@ -34,7 +34,7 @@ export default function HeroSplit() {
   return (
     <section className="relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_-10%,rgba(16,185,129,0.20),rgba(0,0,0,0))]" />
-      <div className="mx-auto max-w-6xl px-4 pt-20 pb-12 md:pt-28 md:pb-16 grid md:grid-cols-2 gap-10 items-center">
+      <div className="mx-auto max-w-6xl px-4 pt-20 pb-12 md:pt-28 md:pb-16 grid md:grid-cols-[4fr_5fr] gap-10 items-center">
         {/* Image */}
         <div
           className="relative aspect-square rounded-3xl overflow-hidden select-none cursor-pointer"
@@ -69,8 +69,26 @@ export default function HeroSplit() {
         </div>
 
         {/* Text + CTAs */}
-        <div>
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight">
+        <div className="min-w-0 @container">
+          <div className="relative inline-block">
+            <motion.h1
+              initial={{ opacity: 0, clipPath: "inset(0 100% 0 0)", filter: "blur(8px)" }}
+              animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)", filter: "blur(0px)" }}
+              transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+              className="name-sheen whitespace-nowrap text-[min(9cqw,4.5rem)] leading-tight font-extrabold tracking-tight pb-1"
+            >
+              Jan Elia
+            </motion.h1>
+            <motion.span
+              aria-hidden
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 0.9, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
+              className="absolute left-0 -bottom-0.5 h-[2px] w-full origin-left rounded-full bg-linear-to-r from-emerald-400 via-emerald-300/60 to-transparent"
+            />
+          </div>
+          {/* Tagline is kept on one line; font size scales with the column width */}
+          <p className="whitespace-nowrap text-[min(9cqw,4.5rem)] leading-tight font-extrabold tracking-tight">
             <motion.span
               initial={{ opacity: 0, x: -50 }}
               animate={{ opacity: 1, x: 0 }}
@@ -118,7 +136,7 @@ export default function HeroSplit() {
               {" "}
               Designer
             </motion.span>
-          </h1>
+          </p>
           <p className="mt-4 text-neutral-300 max-w-prose">
             Java & JavaScript developer with a passion for clean design — building modern full-stack experiences with Next.js, React, Angular, and Node, turning ideas into smooth, powerful web apps.
           </p>

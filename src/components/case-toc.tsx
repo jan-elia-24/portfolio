@@ -1,14 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
 
-const sections = [
+export type TocSection = { id: string; label: string };
+
+const DEFAULT_SECTIONS: TocSection[] = [
   { id: "overview", label: "Overview" },
   { id: "role-stack", label: "Role & Stack" },
   { id: "features", label: "Key Features" },
   { id: "learnings", label: "Challenges & Learnings" },
 ];
 
-export default function CaseToc() {
+export default function CaseToc({ sections = DEFAULT_SECTIONS }: { sections?: TocSection[] }) {
   const [active, setActive] = useState<string>("overview");
 
   useEffect(() => {
@@ -27,7 +29,7 @@ export default function CaseToc() {
       if (el) obs.observe(el);
     });
     return () => obs.disconnect();
-  }, []);
+  }, [sections]);
 
   return (
     <aside className="hidden lg:block sticky top-24 self-start w-56">

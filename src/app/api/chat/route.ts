@@ -115,9 +115,10 @@ async function buildSystemPrompt() {
 Java, Spring Boot, Spring Security, JPA/Hibernate, JUnit, Mockito, Maven, Next.js, React, Angular, Tailwind CSS, Node.js, Express, C#, .NET 9, REST APIs, MongoDB, SQL, MySQL, Docker, Git/GitHub, CI/CD, Flyway
 
 # Project highlights
-- Washify: car wash booking system — Spring Boot, Spring Security, Maven, JUnit, Mockito, JPA/Hibernate, Docker, MySQL, Flyway
+- warehouse-order-system: Java backend for articles, stock and orders — Java 21, Spring Boot 4, Spring Data JPA/Hibernate, PostgreSQL, Docker Compose, JUnit 5 + MockMvc integration tests, scheduled stock-report job, GitHub Actions CI
+- Washify: mobile car wash booking system — Next.js, TypeScript, Supabase (PostgreSQL), Zod validation, bcrypt admin login, admin dashboard, confirmation emails with React Email + Resend
 - SveabyggpartnerAB: professional client project, construction company website
-- Portfolio: this site — Next.js, React, TypeScript, Tailwind CSS, Framer Motion
+- Portfolio: this site — Next.js, React, TypeScript, Tailwind CSS, Framer Motion, and this AI assistant (LLM via Groq with streaming, live GitHub context and prompt-injection guardrails)
 
 # All projects (live from GitHub)
 ${projects}

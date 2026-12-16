@@ -272,3 +272,33 @@ html {
   }
 }
 
+
+/* Hero name: silver gradient text with a slow emerald sheen passing over it */
+.name-sheen {
+  background-image: linear-gradient(
+    100deg,
+    #ffffff 0%,
+    #d4d4d4 35%,
+    #a7f3d0 45%,
+    #ffffff 50%,
+    #d4d4d4 65%,
+    #ffffff 100%
+  );
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: name-sheen 7s ease-in-out 1.2s infinite;
+}
+
+@keyframes name-sheen {
+  0%   { background-position: 100% 0; }
+  35%  { background-position: 0% 0; }
+  100% { background-position: 0% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name-sheen { animation: none; }
+}
