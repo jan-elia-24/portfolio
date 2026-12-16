@@ -6,6 +6,7 @@ export default function ContactForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error" | "ratelimit">("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [nameWarning, setNameWarning] = useState(false);
+  const [sender, setSender] = useState({ firstName: "", email: "" });
   const shimmerRef = useRef<HTMLSpanElement>(null);
   const inView = useInView(shimmerRef, { once: true, margin: "-80px" });
 
@@ -13,11 +14,16 @@ export default function ContactForm() {
     e.preventDefault();
     setStatus("sending");
     const form = e.currentTarget;
+    const data = new FormData(form);
+    setSender({
+      firstName: String(data.get("name") ?? "").trim().split(/\s+/)[0],
+      email: String(data.get("email") ?? "").trim(),
+    });
     let res: Response;
     try {
       res = await fetch("/api/contact", {
         method: "POST",
-        body: new FormData(form),
+        body: data,
       });
     } catch {
       setStatus("error");
@@ -43,25 +49,65 @@ export default function ContactForm() {
       {status === "sent" ? (
         <motion.div
           key="confirmation"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
+          role="status"
+          initial={{ opacity: 0, y: 12, filter: "blur(6px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.35, ease: "easeOut" }}
-          className="max-w-lg rounded-2xl border border-emerald-400/20 bg-emerald-400/5 px-6 py-8 flex flex-col gap-4"
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="relative max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-black/30 backdrop-blur px-7 py-8"
         >
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">✅</span>
-            <div>
-              <p className="font-semibold text-emerald-400">Message received!</p>
-              <p className="text-sm text-neutral-400 mt-0.5">I typically respond within 24 hours.</p>
+          {/* Thin accent line along the top edge */}
+          <motion.span
+            aria-hidden
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute inset-x-0 top-0 h-px origin-left bg-linear-to-r from-emerald-400 via-emerald-300/50 to-transparent"
+          />
+
+          <div className="flex items-start gap-5">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" className="shrink-0" aria-hidden>
+              <motion.circle
+                cx="22" cy="22" r="20"
+                stroke="rgb(52 211 153 / 0.35)" strokeWidth="1.5"
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 0.7, ease: "easeInOut" }}
+              />
+              <motion.path
+                d="M14 22.5l5.5 5.5L30.5 17"
+                stroke="rgb(52 211 153)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                initial={{ pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ duration: 0.45, delay: 0.55, ease: "easeOut" }}
+              />
+            </svg>
+
+            <div className="min-w-0">
+              <p className="text-xs uppercase tracking-[0.18em] text-emerald-400/80">Message sent</p>
+              <h3 className="mt-1.5 text-2xl font-semibold tracking-tight text-white">
+                Thanks{sender.firstName ? `, ${sender.firstName}` : ""}.
+              </h3>
+              <p className="mt-3 text-neutral-300 leading-relaxed">
+                Your message is in my inbox. I&apos;ll get back to you
+                {sender.email ? (
+                  <> at <span className="text-white break-all">{sender.email}</span></>
+                ) : null}
+                , usually within 24 hours.
+              </p>
+              <p className="mt-5 text-sm text-neutral-500">Jan</p>
             </div>
           </div>
-          <button
-            onClick={() => setStatus("idle")}
-            className="self-start px-4 py-2 rounded-xl border border-white/10 text-sm text-neutral-400 hover:text-white hover:border-white/30 transition"
-          >
-            Send another message
-          </button>
+
+          <div className="mt-7 border-t border-white/10 pt-5">
+            <button
+              onClick={() => setStatus("idle")}
+              className="group inline-flex items-center gap-2 text-sm text-neutral-400 transition hover:text-white"
+            >
+              Write another message
+              <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+            </button>
+          </div>
         </motion.div>
       ) : (
         <motion.form
