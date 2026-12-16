@@ -13,10 +13,17 @@ export default function ContactForm() {
     e.preventDefault();
     setStatus("sending");
     const form = e.currentTarget;
-    const res = await fetch("/api/contact", {
-      method: "POST",
-      body: new FormData(form),
-    });
+    let res: Response;
+    try {
+      res = await fetch("/api/contact", {
+        method: "POST",
+        body: new FormData(form),
+      });
+    } catch {
+      setStatus("error");
+      setErrorMsg("Network error. Check your connection and try again.");
+      return;
+    }
 
     if (res.ok) {
       setStatus("sent");
@@ -70,6 +77,8 @@ export default function ContactForm() {
             <input
               required
               name="name"
+              minLength={2}
+              maxLength={100}
               placeholder="Full name"
               suppressHydrationWarning
               className={`rounded-xl px-3 py-2 border bg-black/30 backdrop-blur transition-colors ${nameWarning ? "border-yellow-400/50" : "border-white/10"}`}
@@ -94,6 +103,8 @@ export default function ContactForm() {
           <textarea
             required
             name="message"
+            minLength={5}
+            maxLength={5000}
             rows={5}
             placeholder="Message"
             suppressHydrationWarning

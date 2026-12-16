@@ -24,6 +24,15 @@ function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export async function POST(req: Request) {
   const ip =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
@@ -53,23 +62,33 @@ export async function POST(req: Request) {
 
     const now = new Date().toLocaleString("en-GB", { timeZone: "Europe/Stockholm" });
 
-    await resend.emails.send({
+    // resend.emails.send doesn't throw on API errors; it returns { error }
+    const { error } = await resend.emails.send({
       from: "Portfolio <onboarding@resend.dev>",
       to: "jan.elia995@hotmail.com",
+      replyTo: email,
       subject: `New message from ${name}`,
       html: `
         <h2>New message from your portfolio 💬</h2>
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Message:</strong><br/>${message.replace(/\n/g, "<br/>")}</p>
+        <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+        <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+        <p><strong>Message:</strong><br/>${escapeHtml(message).replace(/\n/g, "<br/>")}</p>
         <hr/>
         <p style="color:#888; font-size:13px;">Received on ${now}</p>
       `,
     });
 
+    if (error) {
+      console.error("Resend error:", error);
+      return NextResponse.json(
+        { ok: false, error: "Email could not be sent. Please try again later." },
+        { status: 502 }
+      );
+    }
+
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error(err);
-    return NextResponse.json({ ok: false }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "Server error" }, { status: 500 });
   }
 }
